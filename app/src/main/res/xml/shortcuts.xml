@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_find"
+        android:shortcutId="find"
+        android:shortcutLongLabel="@string/shortcut_find_long"
+        android:shortcutShortLabel="@string/shortcut_find_short">
+        <intent
+            android:action="com.n4r.earpilot.action.FIND_EARBUDS"
+            android:targetClass="com.n4r.earpilot.MainActivity"
+            android:targetPackage="com.n4r.earpilot">
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_anc"
+        android:shortcutId="noise_cancellation"
+        android:shortcutLongLabel="@string/shortcut_noise_cancellation_long"
+        android:shortcutShortLabel="@string/shortcut_noise_cancellation_short">
+        <intent
+            android:action="com.n4r.earpilot.action.SET_ANC"
+            android:targetClass="com.n4r.earpilot.companion.AncShortcutActivity"
+            android:targetPackage="com.n4r.earpilot">
+            <extra
+                android:name="anc_mode"
+                android:value="NOISE_CANCELLATION" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_transparency"
+        android:shortcutId="transparency"
+        android:shortcutLongLabel="@string/shortcut_transparency_long"
+        android:shortcutShortLabel="@string/shortcut_transparency_short">
+        <intent
+            android:action="com.n4r.earpilot.action.SET_ANC"
+            android:targetClass="com.n4r.earpilot.companion.AncShortcutActivity"
+            android:targetPackage="com.n4r.earpilot">
+            <extra
+                android:name="anc_mode"
+                android:value="TRANSPARENCY" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_off"
+        android:shortcutId="anc_off"
+        android:shortcutLongLabel="@string/shortcut_anc_off_long"
+        android:shortcutShortLabel="@string/shortcut_anc_off_short">
+        <intent
+            android:action="com.n4r.earpilot.action.SET_ANC"
+            android:targetClass="com.n4r.earpilot.companion.AncShortcutActivity"
+            android:targetPackage="com.n4r.earpilot">
+            <extra
+                android:name="anc_mode"
+                android:value="OFF" />
+        </intent>
+    </shortcut>
+</shortcuts>

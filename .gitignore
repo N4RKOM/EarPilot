@@ -1,0 +1,22 @@
+*.iml
+.gradle/
+.kotlin/
+.idea/
+local.properties
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+app/release/
+windows/**/bin/
+windows/**/obj/
+windows/publish/
+/tmp/
+artifacts/
+
+# Windows companion app and its CI
+/windows/
+/.github/workflows/windows.yml
+
+# Local code index
+.codebase-memory/

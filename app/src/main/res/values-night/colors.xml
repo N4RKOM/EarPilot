@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_surface">#101412</color>
+    <color name="widget_surface_container">#1C211E</color>
+    <color name="widget_on_surface">#DDE5DF</color>
+    <color name="widget_on_surface_variant">#C0C9C2</color>
+    <color name="widget_primary">#58DBA3</color>
+    <color name="widget_primary_container">#005138</color>
+    <color name="widget_on_primary_container">#7FF8C1</color>
+    <color name="widget_ring_track">#3F4943</color>
+    <color name="widget_battery_low">#FFB86B</color>
+    <color name="widget_battery_critical">#FFB4AB</color>
+    <color name="widget_battery_charging">#7FD0FF</color>
+    <color name="window_background">#0F1512</color>
+</resources>

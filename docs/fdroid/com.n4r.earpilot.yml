@@ -1,0 +1,30 @@
+# Draft recipe for https://gitlab.com/fdroid/fdroiddata (save as metadata/com.n4r.earpilot.yml).
+# Review before submitting: the tag, versionName and versionCode must match a pushed release.
+Categories:
+  - Connectivity
+  - Multimedia
+License: GPL-3.0-only
+AuthorName: N4R
+SourceCode: https://github.com/N4RKOM/EarPilot
+IssueTracker: https://github.com/N4RKOM/EarPilot/issues
+
+AntiFeatures:
+  NonFreeNet:
+    en-US: Optionally downloads headset pictures from a realme server; off by default, chosen in first-run setup or in Settings.
+    ru-RU: По выбору загружает изображения наушников с сервера realme; по умолчанию выключено, включается при первой настройке или в настройках.
+
+RepoType: git
+Repo: https://github.com/N4RKOM/EarPilot.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

@@ -1,0 +1,16 @@
+EarPilot is an independent Android app for controlling and diagnosing realme earbuds over the headset's own Bluetooth transports. It has no accounts, no ads and no analytics.
+
+<b>Features</b>
+• Battery of the left earbud, the right earbud and the case
+• Noise cancellation, Off and Transparency, with strength and wind protection
+• Stock and custom EQ, Dynamic Bass, Spatial Audio, touch controls and dual connection
+• Scenarios: switch the earbuds and the phone automatically by Wi-Fi, place, car Bluetooth, time, calls and more
+• Find my earbuds and find my phone, earbud fit test and personalized ANC
+• Personal Hearing: a hearing test, saved profiles and a before/after comparison
+• Diagnostics: headphone check, audio and microphone tests, a raw protocol log
+• Notification, home-screen widget and Quick Settings tiles; reconnects on its own
+
+<b>Privacy</b>
+The app never updates firmware and never sends arbitrary packets; settings change only after your action. The internet is used only to download headset pictures, and only if you choose so in the first-run setup or later in Settings: the model name is sent to a realme server. Maps in the scenario editor use OpenStreetMap, with no Google services.
+
+EarPilot is not affiliated with realme, OPPO or Airoha. The headset protocols were reverse-engineered for interoperability. Free software under the GNU GPL v3.0.
