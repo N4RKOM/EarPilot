@@ -32,7 +32,7 @@ class HeadsetCompanionSnapshotTest {
         val scoped = cached.forDevice("11:22:33:44:55:66")
 
         assertEquals("11:22:33:44:55:66", scoped.deviceAddress)
-        assertEquals("RLME Connect", scoped.deviceName)
+        assertEquals("EarPilot", scoped.deviceName)
         assertFalse(scoped.connected)
         assertNull(scoped.leftBattery)
         assertNull(scoped.ancMode)

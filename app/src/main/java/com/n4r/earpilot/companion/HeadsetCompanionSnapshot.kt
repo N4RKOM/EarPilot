@@ -83,7 +83,7 @@ internal fun retainLastKnownCaseBattery(
  * Device name placeholders. They are stored with the snapshot and compared against, so the
  * values must stay as they are; the shown text comes from string resources.
  */
-internal const val NO_HEADSET_PLACEHOLDER = "RLME Connect"
+internal const val NO_HEADSET_PLACEHOLDER = "EarPilot"
 internal const val REMEMBERED_HEADSET_PLACEHOLDER = "Наушники realme"
 
 object HeadsetCompanionStore {

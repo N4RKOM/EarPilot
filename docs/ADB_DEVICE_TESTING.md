@@ -13,8 +13,8 @@ This was not an application crash. MIUI blocked the Compose test host activity:
 
 ```text
 MIUI Permission Denied Activity
-Abort background activity starts from dev.rlme.connect
-cmp=dev.rlme.connect/androidx.activity.ComponentActivity
+Abort background activity starts from com.n4r.earpilot
+cmp=com.n4r.earpilot/androidx.activity.ComponentActivity
 ```
 
 The corresponding MIUI application operation was:
@@ -54,11 +54,11 @@ MIUIOP(10021): ignore
 
 Do not request an additional production permission or leave this operation
 enabled merely to support tests. It is a MIUI-specific restriction on the
-instrumentation host activity, not a runtime requirement of RLME Connect.
+instrumentation host activity, not a runtime requirement of EarPilot.
 
 ## Developer options
 
-Selecting RLME Connect under **Developer options > Select debug app** is not
+Selecting EarPilot under **Developer options > Select debug app** is not
 required for ADB installation or instrumentation tests. Enabling **Wait for
 debugger** without attaching a debugger stalls the test process.
 
@@ -94,4 +94,4 @@ adb install -r app\build\outputs\apk\daily\app-daily.apk
 
 Confirm that the application starts, `HeadsetCompanionService` is foreground,
 the headset notification contains fresh battery values, and the crash buffer
-contains no RLME Connect fatal exception or ANR.
+contains no EarPilot fatal exception or ANR.

@@ -2,8 +2,6 @@
 
 Android diagnostic and control application for reverse-engineered Realme headset transports.
 
-EarPilot was previously called RLME Connect. The package name is now `com.n4r.earpilot` (it was `dev.rlme.connect`), so it installs as a separate app and does not update an RLME Connect installation in place. Use the settings export in the old app and the import in the new one to move your data; settings backups made by RLME Connect still import.
-
 EarPilot is not affiliated with Realme. The headset protocols were reverse-engineered from the original application.
 
 ## What it does
