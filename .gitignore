@@ -17,6 +17,7 @@ artifacts/
 # Windows companion app and its CI
 /windows/
 /.github/workflows/windows.yml
+/global.json
 
 # Local code index
 .codebase-memory/
