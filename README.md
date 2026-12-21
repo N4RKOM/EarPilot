@@ -1,278 +1,293 @@
 # EarPilot
 
-Android diagnostic and control application for reverse-engineered Realme headset transports. Development began in July 2026.
+[English version](README.en.md)
 
-EarPilot is not affiliated with Realme. The headset protocols were reverse-engineered from the original application.
+EarPilot — приложение для Android, с помощью которого можно настраивать наушники realme и проверять их работу. Разработка началась в июле 2026 года. [История разработки (на английском)](docs/DEVELOPMENT_HISTORY.md)
 
-## What it does
+EarPilot — независимый проект, не связанный с realme. Разработчики изучили оригинальное приложение методом обратной разработки и восстановили протоколы обмена данными с наушниками.
 
-- **Battery and noise control:** left, case and right battery; Noise cancellation, Off and Transparency with strength and wind protection.
-- **Sound:** stock and custom EQ, Dynamic Bass, Spatial Audio, touch controls and dual connection.
-- **Scenarios:** change the earbuds and the phone automatically by Wi-Fi, place, car Bluetooth, time, calls and more.
-- **Find earbuds and find my phone**, earbud fit test and personalized ANC.
-- **Personal Hearing:** the hearing test, saved profiles and a before/after comparison.
-- **Diagnostics:** headphone check, audio and microphone tests, a raw protocol log.
-- **Always at hand:** notification, home-screen widget and Quick Settings tiles; reconnects on its own.
+## Возможности
+
+- **Заряд и шумоподавление.** Следите за зарядом каждого наушника и кейса, переключайте режимы «Шумоподавление», «Выкл.» и «Прозрачность», регулируйте силу шумоподавления и включайте защиту от ветра.
+- **Звук и управление.** Выбирайте готовые профили эквалайзера или создавайте свои. Настраивайте динамический бас, пространственный звук, сенсорное управление и подключение к двум устройствам.
+- **Сценарии.** Автоматически меняйте настройки наушников и телефона в зависимости от сети Wi-Fi, местоположения, подключения к автомобилю по Bluetooth, времени, звонков и других условий.
+- **Поиск и настройка наушников.** Найдите наушники или телефон, проверьте прилегание амбушюр и настройте персональное шумоподавление.
+- **Персональный слух.** Пройдите тест, сохраните профили и сравните звучание до и после настройки.
+- **Диагностика.** Проверьте наушники, звук и микрофон. Просмотрите журнал обмена данными с устройством.
+- **Быстрый доступ.** Управляйте наушниками через виджет и плитки быстрых настроек, следите за зарядом в уведомлении. При потере связи EarPilot автоматически восстанавливает подключение.
 
 <table>
   <tr>
-    <td><img src="docs/images/main_top.png" width="200" alt="Main screen: battery and noise control"></td>
-    <td><img src="docs/images/main_sound.png" width="200" alt="Main screen: sound settings and tools"></td>
-    <td><img src="docs/images/scenarios.png" width="200" alt="Scenarios list"></td>
-    <td><img src="docs/images/scenario_editor.png" width="200" alt="Scenario editor: choosing a condition"></td>
+    <td><img src="docs/images/main_top.png" width="200" alt="Заряд и шумоподавление на главном экране"></td>
+    <td><img src="docs/images/main_sound.png" width="200" alt="Настройки звука и инструменты на главном экране"></td>
+    <td><img src="docs/images/scenarios.png" width="200" alt="Список сценариев"></td>
+    <td><img src="docs/images/scenario_editor.png" width="200" alt="Выбор условия в редакторе сценариев"></td>
   </tr>
   <tr>
-    <td align="center">Battery and noise control</td>
-    <td align="center">Sound and tools</td>
-    <td align="center">Scenarios</td>
-    <td align="center">Scenario conditions</td>
+    <td align="center">Заряд и шумоподавление</td>
+    <td align="center">Звук и инструменты</td>
+    <td align="center">Сценарии</td>
+    <td align="center">Условия сценария</td>
   </tr>
 </table>
 
-Supported transports: Standard SPP (TL/OPPOv1 and WM/SimpleSpp headsets), Airoha SPP (LD/RACE) and a BLE explorer. Commands, framing and payloads are documented in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+Приложение поддерживает Standard SPP (наушники с протоколами TL/OPPOv1 и WM/SimpleSpp) и Airoha SPP (LD/RACE). Для работы с устройствами Bluetooth Low Energy есть обозреватель BLE. Команды, форматы кадров и содержимое пакетов описаны в [справочнике по протоколам](docs/PROTOCOL.md).
 
-## Contents
+## Содержание
 
-- [Main screen and navigation](#main-screen-and-navigation)
-- [Headset features](#headset-features)
-- [Scenarios](#scenarios)
-- [Background service, notification, widget and tile](#background-service-notification-widget-and-tile)
-- [Connection and recovery](#connection-and-recovery)
-- [Device artwork](#device-artwork)
-- [Protocol reference](#protocol-reference)
-- [Permissions](#permissions)
-- [Known limitations](#known-limitations)
-- [Safety boundary](#safety-boundary)
-- [Code structure](#code-structure)
-- [Build](#build)
-- [License](#license)
+- [Главный экран и навигация](#главный-экран-и-навигация)
+- [Функции наушников](#функции-наушников)
+- [Сценарии](#сценарии)
+- [Фоновая служба, уведомление, виджет и плитки](#фоновая-служба-уведомление-виджет-и-плитки)
+- [Подключение и восстановление связи](#подключение-и-восстановление-связи)
+- [Изображения наушников](#изображения-наушников)
+- [Справочник по протоколам](#справочник-по-протоколам)
+- [Разрешения](#разрешения)
+- [Известные ограничения](#известные-ограничения)
+- [Безопасность](#безопасность)
+- [Структура кода](#структура-кода)
+- [Сборка](#сборка)
+- [Лицензия](#лицензия)
 
-## Main screen and navigation
+## Главный экран и навигация
 
-The app opens on a single-headset screen inspired by the Pixel Buds settings hierarchy:
+Главный экран показывает одну пару наушников. Настройки организованы по образцу Pixel Buds.
 
-- the headset name in the top bar, which opens a switcher between saved headsets;
-- a centered device header;
-- three circular battery indicators in Left / Case / Right order;
-- an ANC / Off / Transparency selector (icon-only buttons, labels below). While noise cancellation is on, its four strength choices and the wind-protection switch appear right below it;
-- sound controls, shown only when the headset reports them: sound profile and touch-and-hold cycle open bottom sheets, Dynamic Bass, Spatial Audio and custom EQ are inline;
-- a **Scenarios** section (see [Scenarios](#scenarios)).
+- Нажмите на название наушников в верхней панели, чтобы переключиться между сохранёнными устройствами.
+- По центру расположена карточка устройства. Три круговых индикатора показывают заряд левого наушника, кейса и правого наушника.
+- Для переключения режимов «Шумоподавление», «Выкл.» и «Прозрачность» служат кнопки со значками и подписями. Когда шумоподавление включено, под ними появляются четыре варианта интенсивности и переключатель защиты от ветра.
+- На экране видны только те настройки звука, которые поддерживают наушники. Профиль звука и порядок переключения режимов при удержании сенсора можно выбрать на выдвижных панелях. Динамический бас, пространственный звук и эквалайзер настраиваются прямо на главном экране.
+- В разделе [«Сценарии»](#сценарии) можно настроить автоматические действия.
 
-Touch controls, Connections and Device features are separate pages. There is no bottom navigation: bonded devices and Settings are TopAppBar actions, and Airoha SPP, BLE Explorer, the diagnostic log and About live under Settings.
+«Сенсорное управление», «Подключения» и «Функции устройства» открываются на отдельных страницах. Список сопряжённых устройств и настройки доступны на верхней панели. Нижней панели навигации нет. В настройках находятся Airoha SPP, обозреватель BLE, журнал диагностики и раздел «О приложении».
 
-System Back and the TopAppBar back button return from any detail page to the main screen. On the main screen the first Back press shows a snackbar, and a second press within 3.5 seconds exits.
+Системная кнопка «Назад» и стрелка на верхней панели возвращают с любой страницы на главный экран. На главном экране первое нажатие «Назад» показывает подсказку. Чтобы выйти, нажмите ещё раз в течение 3,5 секунды.
 
-The interface has Russian defaults and English resources. The About screen shows a copyable report for bug reports.
+По умолчанию интерфейс на русском языке. Есть также английский перевод. В разделе «О приложении» можно скопировать сведения для отчёта об ошибке.
 
-## Headset features
+## Функции наушников
 
-### Device card
+### Сведения об устройстве
 
-The detailed device card combines the remembered model and MAC address, transport and protocol state, the Android audio route and its reported sample rates, component battery/wear state, firmware versions and capability-map availability. Android does not expose the active A2DP codec through the public API, so the app does not invent a codec label.
+В карточке устройства собраны модель и MAC-адрес, состояние соединения и протокола, текущий маршрут звука в Android и доступные частоты дискретизации. Здесь же можно посмотреть заряд компонентов, показания датчиков ношения, версии прошивок и наличие карты поддерживаемых функций. Android не предоставляет сведения об активном кодеке A2DP через публичный API, поэтому EarPilot его не показывает.
 
-Left/right/case use time is read from the headset memory. The first-connection date shown next to it is local EarPilot history, not Realme cloud activation data.
+Время использования каждого наушника и кейса приложение считывает из памяти устройства. Дата первого подключения берётся из локальной истории EarPilot и может отличаться от даты активации в облаке realme.
 
-### Find earbuds
+### Поиск наушников
 
-- **Left** and **Right** play a moderate stereo-channel signal through one persistent streaming `AudioTrack` bound to the connected Bluetooth A2DP/LE Audio output. The player requests transient audio focus and checks that media volume is not zero, so short tones are not swallowed by A2DP startup latency.
-- **Both** uses the headset's own built-in search signal.
-- Every action needs a loudness warning confirmation and stops automatically after 30 seconds.
+**Снимите наушники перед поиском.** Сигнал может быть громким. Для запуска нужно подтвердить предупреждение о громкости.
 
-### Find my phone
+- **Поиск одного наушника.** Сигнал звучит в левом или правом стереоканале до 30 секунд. EarPilot использует один потоковый `AudioTrack`, привязанный к выходу Bluetooth A2DP или LE Audio. Проигрыватель временно запрашивает аудиофокус и проверяет, что громкость мультимедиа выше нуля. Непрерывный поток помогает избежать потери коротких сигналов при запуске A2DP.
+- **Поиск обоих наушников.** Кнопка «Подать сигнал на оба» запускает встроенный в наушники сигнал. Через 50 секунд приложение отправляет команду остановки.
 
-A request from the headset starts a looping alarm on the phone and a second request stops it. Disconnect and Bluetooth-off also stop it, and a three-minute limit ends an abandoned alert. The feature is turned on and off with a regular feature switch.
+### Поиск телефона
 
-### Sound and EQ
+По команде с наушников телефон начинает воспроизводить повторяющийся звуковой сигнал. Повторная команда, разрыв соединения или отключение Bluetooth останавливают его. Через три минуты сигнал выключается автоматически. В настройках функций устройства поиск телефона можно включить и выключить.
 
-- Custom EQ: up to three headset-stored profiles with six bands, signed `-6..+6` gain and exact read-back after add, modify, select or delete.
-- Realme Buds Air 5 Pro stock profiles: Nature Balance, Bass Boost, Clear Vocals and Clear Bass.
-- Dynamic Bass with the headset-reported signed range (Air 5 Pro: `-5..+5`) and exact read-back.
-- Spatial Audio Fixed and Head tracking modes when their capability is reported. The protocol has no read command for the mode, so the UI marks it as session-only.
+### Звук и эквалайзер
 
-### Personalized ANC and earbud fit test
+- **Пользовательский эквалайзер.** В памяти наушников можно хранить до трёх шестиполосных профилей с усилением от −6 до +6. После добавления, изменения, выбора или удаления профиля EarPilot повторно считывает данные и проверяет точное совпадение.
+- **Готовые профили realme Buds Air 5 Pro.** Nature Balance, Bass Boost, Clear Vocals и Clear Bass.
+- **Динамический бас.** Допустимый диапазон сообщают наушники. Для Air 5 Pro он составляет от −5 до +5. После изменения приложение сверяет установленное значение с ответом наушников.
+- **Пространственный звук.** На совместимых моделях доступны режимы с фиксированным положением источника звука и с отслеживанием движений головы. В протоколе нет команды для чтения выбранного режима, поэтому приложение показывает его только в рамках текущего сеанса.
 
-Personalized ANC queries, starts, applies and cancels the headset-native calibration and turns its asynchronous result codes into user-facing guidance.
+### Персональное шумоподавление и проверка прилегания
 
-The fit test follows the original application exactly and shows separate left/right results. It appears only when the headset reports support for it and stops on screen exit or after 30 seconds.
+EarPilot проверяет состояние встроенной калибровки активного шумоподавления (ANC), запускает или отменяет её и применяет результат. Когда наушники присылают код результата, приложение выводит соответствующую подсказку.
 
-### Personal Hearing
+Проверка прилегания повторяет процедуру оригинального приложения и показывает результат отдельно для каждого уха. Она доступна только на моделях, которые сообщают о поддержке этой функции. Проверка завершается при выходе с экрана или через 30 секунд.
 
-- The original twelve-step left/right hearing procedure produces a six-frequency profile per headset, applied only after explicit confirmation.
-- Up to ten named results are kept per headset. A completed profile can be selected and written back with the original filter/apply sequence, renamed locally or removed from local history. The original app's "rename" dialog renames hearing results, not the Bluetooth device, so EarPilot does not offer a Bluetooth rename.
-- The result screen shows a six-axis left/right correction map and a low/mid/high correction report. It is a relative profile view, not a clinical audiogram; all wording is explicitly non-medical.
-- **A/B audition:** *Regular sound* and *Personalized* play the same signal without and with the measured profile. Switching never overwrites the saved profile, and leaving the screen or pressing Stop ends the audition. The comparison signal is a moderate, locally generated broadband sound streamed in small PCM blocks (some MIUI/A2DP drivers reject large `MODE_STATIC` buffers). The copyrighted audio asset of the original application is not copied. Audition needs a complete profile, at least one worn earbud, the TL capability and a connected headset.
+### Персональный слух
 
-### Diagnostics
+- Тест из 12 шагов для левого и правого уха создаёт профиль по шести частотам для конкретной пары наушников. Приложение применяет его только после вашего подтверждения.
+- Для каждой пары можно сохранить до десяти результатов и дать им названия. Готовый профиль можно снова записать в наушники, переименовать или удалить из локальной истории. При записи EarPilot передаёт фильтр и применяет его в той же последовательности, что и оригинальное приложение. Переименование меняет только название результата теста. Имя устройства в Bluetooth остаётся прежним.
+- На экране результатов показаны диаграмма коррекции по шести осям для обоих ушей и сводка по низким, средним и высоким частотам. Диаграмма показывает относительную коррекцию звука и не предназначена для медицинской диагностики.
+- **Сравнение A/B.** Режимы «Обычный звук» и «Персональный» позволяют послушать один и тот же сигнал без коррекции и с ней. Переключение сохраняет профиль без изменений. Кнопка остановки и выход с экрана завершают воспроизведение.
 
-- **Headphone check:** the original SDK's diagnostic actions: TWS pairing, six touch gestures, four wear-sensor states, case communication, left/right RSSI and charge/discharge. Speaker and microphone checks are user-confirmed Android audio tests, as in the original wizard.
-- **Audio diagnostics** are local Android tests that never write headset settings: left, right and stereo tones, a live microphone RMS meter, an approximate acoustic latency measurement (includes Bluetooth playback and phone capture delay; not a laboratory figure) and audio-route inspection.
-- **Diagnostic log** with connection messages and raw RX/TX HEX, exportable through the system document picker. Feature IDs, raw touch tuples, command IDs and numeric protocol values appear only here, never as settings.
+Для сравнения приложение само генерирует широкополосный сигнал умеренной громкости и передаёт его небольшими блоками PCM. Некоторые драйверы MIUI/A2DP отклоняют большие буферы `MODE_STATIC`. Аудиофайл из оригинального приложения не используется. Для прослушивания нужны готовый профиль, подключённые наушники с поддержкой соответствующей функции TL и хотя бы один наушник в ухе.
 
-## Scenarios
+### Диагностика
 
-Scenarios change the earbuds and the phone on their own when a condition starts to hold. They run inside the companion service, so they work with the app closed.
+- **Проверка наушников** использует диагностические функции оригинального SDK. Она охватывает сопряжение TWS, шесть сенсорных жестов, четыре состояния датчиков ношения, связь с кейсом, уровень сигнала (RSSI) каждого наушника, зарядку и разрядку. Динамики и микрофон проверяются средствами Android. Результат подтверждает пользователь, как и в оригинальном приложении.
+- **Диагностика звука** позволяет проверить левый, правый и оба канала, посмотреть среднеквадратичный уровень сигнала микрофона (RMS) в реальном времени, оценить акустическую задержку и проверить маршрут звука. Измерение включает задержки воспроизведения по Bluetooth и захвата звука телефоном, поэтому результат приблизительный. Эти тесты выполняются на телефоне и не меняют настройки наушников.
+- **Журнал диагностики** содержит сообщения о соединении и принятые и отправленные пакеты в шестнадцатеричном виде (RX/TX). Его можно экспортировать через системное окно выбора файла. Идентификаторы функций и команд, исходные данные жестов и числовые значения протокола отображаются только в журнале.
 
-**Conditions**
+## Сценарии
 
-- connected to / left Wi-Fi networks (recent and nearby networks are offered);
-- entered / left an area picked on an OpenStreetMap map;
-- a Bluetooth device such as a car or speaker connected / disconnected;
-- the earbuds connected, put in or taken out;
-- the lower earbud battery dropped below a level;
-- a phone or messenger call started / ended;
-- Do Not Disturb turned on / off;
-- a set time on chosen days.
+Сценарии автоматически меняют настройки наушников и телефона, когда выполняется заданное условие. Они работают в фоновой службе, поэтому приложение можно закрыть.
 
-Extra "and" conditions and a time window must hold together with the main one. An optional delay ignores short drops, for example a brief Wi-Fi loss.
+### Условия запуска
 
-**Actions:** noise mode and strength, game mode, sound profile, Spatial Audio, Dynamic Bass, dual connection, wear detection, media volume, the phone's Do Not Disturb and resuming playback. A scenario can put back what it changed when its condition ends, unless something else changed it in the meantime.
+- Телефон подключился к выбранной сети Wi-Fi или отключился от неё. При настройке можно выбрать одну из недавних сетей или сетей поблизости.
+- Вы вошли в зону, отмеченную на карте OpenStreetMap, или покинули её.
+- Подключилось или отключилось устройство Bluetooth, например автомобильная аудиосистема или колонка.
+- Вы подключили, надели или сняли наушники.
+- Заряд хотя бы одного наушника опустился ниже заданного уровня.
+- Начался или завершился звонок по телефону или в мессенджере.
+- Включился или выключился режим «Не беспокоить».
+- Наступило заданное время в выбранный день недели.
 
-**Control**
+К основному условию можно добавить другие условия и указать интервал времени. Для запуска они должны выполняться одновременно. Задержка срабатывания позволяет пропускать кратковременные события, например потерю связи с Wi-Fi на несколько секунд.
 
-- The list order is the priority: drag to reorder, the higher scenario wins.
-- A master switch and a Quick Settings tile pause all scenarios.
-- The main screen shows each scenario with its own switch; tapping one opens the editor.
-- A run log shows what ran and why something did not.
-- Scenarios are included in the settings backup.
+### Действия
 
-Wi-Fi and area conditions need location permission (background location for areas while the app is closed); the phone's Do Not Disturb action needs notification-policy access. Map tiles come from OpenStreetMap and are cached privately.
+Сценарий может переключить режим и интенсивность шумоподавления, игровой режим, профиль звука, пространственный звук, динамический бас, двойное подключение и обнаружение снятия наушников. На телефоне он может изменить громкость мультимедиа, включить или выключить режим «Не беспокоить» и возобновить воспроизведение.
 
-## Background service, notification, widget and tile
+Когда условие перестанет выполняться, сценарий может вернуть прежние настройки. Если за это время вы или другое приложение изменили какой-либо параметр, сценарий оставит его текущее значение.
 
-After a successful connection, a `connectedDevice` foreground service keeps the same repository-owned Standard SPP session alive when the activity leaves the foreground. It never creates a second Bluetooth socket and refreshes only battery state every 15 minutes.
+### Управление сценариями
 
-- **Notification:** a low-priority ongoing notification exists only while the headset is fully connected; disconnect, reconnect, Bluetooth-off and error states remove it and stop the service. Collapsed, it shows the model and a `Left / Case / Right` battery line; expanded, circular battery indicators. It has no connection text and no ANC controls. Android 13+ notification permission is requested once after the first successful connection.
-- **Home-screen widget:** a compact 4×2 copy of the main screen with the model, three small battery indicators and the ANC / Off / Transparency selector. On Android 12+ it declares a 4×2 target cell size.
-- **Quick Settings tiles:** one cycles Noise cancellation, Transparency and Off through the existing session (Off is an inactive tile, a disconnected headset is unavailable; it opens the app when Bluetooth permission is missing). A second tile pauses and resumes scenarios.
+- Чем выше сценарий в списке, тем выше его приоритет. Перетаскивайте сценарии, чтобы изменить порядок.
+- Общий переключатель и плитка быстрых настроек позволяют приостановить все сценарии.
+- У каждого сценария на главном экране есть свой переключатель. Нажмите на сам сценарий, чтобы открыть редактор.
+- В журнале видно, какие сценарии выполнились и почему другие не запустились.
+- Сценарии входят в резервную копию настроек.
 
-A case battery of exactly `0%` means "case not available" and the case is hidden instead of shown as empty. The widget and tiles stay safe when permission, Bluetooth, the remembered device or the SPP endpoint is unavailable. If the user enabled the companion service, it is restored after `BOOT_COMPLETED` and app updates.
+Для условий по сети Wi-Fi и местоположению требуется доступ к геоданным. Чтобы определять вход в зону и выход из неё при закрытом приложении, нужен фоновый доступ. Для управления режимом «Не беспокоить» необходимо разрешение на изменение политики уведомлений. Фрагменты карты загружаются из OpenStreetMap и хранятся в закрытом кеше приложения.
 
-## Connection and recovery
+## Фоновая служба, уведомление, виджет и плитки
 
-Standard SPP is the startup transport. With Bluetooth permission, the app reconnects the last headset automatically. Only read-only synchronization runs at startup; an unknown headset receives nothing until it identifies itself or the user confirms a single read-only probe (see [protocol detection](docs/PROTOCOL.md#protocol-detection-at-startup)). No setting write is sent during startup.
+После подключения наушников служба переднего плана типа `connectedDevice` поддерживает текущий сеанс Standard SPP, даже когда экран приложения закрыт. Служба использует соединение, которым управляет слой `repository`, и не открывает второй Bluetooth-сокет. Каждые 15 минут она обновляет только сведения о заряде.
 
-Unexpected RFCOMM EOF/`IOException` and GATT disconnects start a bounded reconnect sequence (2, 5, 10, 20 and 30 seconds). A hung `BluetoothSocket.connect()` is aborted by closing the socket on timeout or cancellation. The repository listens for `BluetoothAdapter.ACTION_STATE_CHANGED`: while the adapter is off, it shows a dedicated Bluetooth-off state, closes the transport, pauses reconnect without using up attempts and blocks socket creation, then resumes immediately after `STATE_ON`. Manual disconnect never reconnects. When recovery is exhausted, the UI keeps a manual retry action.
+- **Уведомление.** Постоянное уведомление с низким приоритетом видно только при полностью установленном соединении. При отключении, повторном подключении, выключении Bluetooth или ошибке приложение убирает уведомление и останавливает службу. В свёрнутом виде видны модель и заряд в порядке «Левый / Кейс / Правый», в развёрнутом — круговые индикаторы. В уведомлении нет текста о состоянии подключения и кнопок управления ANC. На Android 13 и новее EarPilot один раз запрашивает разрешение на уведомления после первого успешного подключения.
+- **Виджет на главном экране телефона.** В компактном виджете 4×2 видны модель, три индикатора заряда и кнопки «Шумоподавление», «Выкл.» и «Прозрачность». На Android 12 и новее для виджета задан размер 4×2 ячейки.
+- **Плитки быстрых настроек.** Первая плитка переключает шумоподавление, прозрачность и отключение обоих режимов через текущее соединение. В положении «Выкл.» плитка неактивна, а без подключения к наушникам недоступна. Если нет разрешения на Bluetooth, нажатие открывает приложение. Вторая плитка приостанавливает и возобновляет сценарии.
 
-Failures are classified by type (`FailureKind`), so UI messages do not depend on exception text and a plain I/O error is not reported as a lost headset. Reconnect decisions live in `ReconnectPolicy` and are covered by tests.
+Если кейс сообщает заряд ровно `0%`, EarPilot считает данные недоступными и скрывает индикатор кейса. Виджет и плитки корректно обрабатывают отсутствие разрешений, отключённый Bluetooth, отсутствие сохранённого устройства или недоступность SPP. Если фоновая служба включена, она возобновляет работу после загрузки телефона (`BOOT_COMPLETED`) и обновления приложения.
 
-The app remembers the headset, raw-log visibility and the auto-reconnect preference. Settings, hearing profiles and scenarios can be exported to and restored from a user-chosen backup file.
+## Подключение и восстановление связи
 
-## Device artwork
+При запуске EarPilot использует Standard SPP и при наличии разрешения на Bluetooth автоматически подключается к последним использованным наушникам. Начальная синхронизация только считывает данные. Приложение не отправляет команды неизвестному устройству, пока оно само не сообщит свой протокол или вы не разрешите один пробный запрос на чтение. Подробнее об этом в разделе [«Определение протокола при запуске»](docs/PROTOCOL.md#protocol-detection-at-startup).
 
-Downloading artwork is off until you choose it: first-run setup goes welcome, Bluetooth access, choosing your headset, then a *Headset images* screen (**Download images** or **Not now**) that shows the download progress and then the earbuds with their case, and finally the last settings. The same switch lives in Settings. Only the model name is sent to a Realme server. Artwork comes from the same read-only Realme configuration the original Chinese application uses ([details](docs/PROTOCOL.md#device-artwork-rus)). The app accepts images only from Realme HTTPS CDN hosts and caches the left, right, case and complete-device images for seven days. Downloads are size- and dimension-limited, the cache is capped at 24 MB, and a failed server never blocks Bluetooth control. No manufacturer images are bundled with the app: with downloads turned off, or before the first download, generic icons are shown.
+Если поток RFCOMM неожиданно закрывается (EOF), возникает `IOException` или разрывается соединение GATT, EarPilot повторяет попытки подключения с задержками 2, 5, 10, 20 и 30 секунд. При отмене или истечении времени ожидания приложение закрывает сокет, чтобы прервать зависший вызов `BluetoothSocket.connect()`.
 
-## Protocol reference
+Слой `repository` отслеживает событие `BluetoothAdapter.ACTION_STATE_CHANGED`. Когда Bluetooth выключен, приложение показывает это на экране, закрывает соединение, блокирует создание сокетов и приостанавливает повторные подключения, сохраняя оставшиеся попытки. Как только Bluetooth переходит в состояние `STATE_ON`, попытки возобновляются. После ручного отключения EarPilot не пытается восстановить связь. Если попытки исчерпаны, можно повторить подключение вручную.
 
-Typed headset controls appear only after the headset identifies its protocol, and cards the headset does not report are hidden. A manual **Read all supported settings** action refreshes everything. Writes are read back wherever the headset can report the value.
+Ошибки классифицируются по типу (`FailureKind`). Текст сообщения в интерфейсе не зависит от текста исключения, а обычная ошибка ввода-вывода не выдаётся за потерю связи с наушниками. Логика повторного подключения вынесена в `ReconnectPolicy` и покрыта тестами.
 
-Command IDs, framing, payloads and per-model quirks are in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+EarPilot запоминает выбранные наушники и два параметра — показывать ли необработанные пакеты в журнале и подключаться ли автоматически. Настройки, профили слуха и сценарии можно экспортировать в выбранный файл резервной копии и восстановить из него.
 
-## Permissions
+## Изображения наушников
 
-Each permission is asked for only when the feature that needs it is used.
+По умолчанию загрузка изображений отключена. При первом запуске после приветствия и запроса доступа к Bluetooth выберите наушники. На экране «Изображения наушников» нажмите «Скачивать изображения» или «Не сейчас». Если разрешить загрузку, приложение покажет её ход, а затем наушники и кейс. После этого останется завершить настройку. Позже выбор можно изменить в настройках.
 
-| Permission | Why |
+На сервер realme передаётся только название модели. EarPilot получает изображения из той же конфигурации realme, которую использует оригинальное китайское приложение. Доступ к ней возможен только для чтения. [Подробнее о загрузке изображений](docs/PROTOCOL.md#device-artwork-rus).
+
+Приложение принимает изображения только по HTTPS с серверов сети доставки контента realme. Изображения левого и правого наушников, кейса и всего комплекта хранятся в кеше семь дней. Размер файла и разрешение изображений ограничены, общий объём кеша — до 24 МБ. Если сервер недоступен, управление по Bluetooth продолжает работать. Изображения производителя не входят в комплект приложения. Пока они не загружены, EarPilot показывает стандартные значки.
+
+## Справочник по протоколам
+
+После определения протокола EarPilot показывает только те элементы управления, о поддержке которых сообщили наушники. Чтобы обновить данные вручную, запустите чтение всех поддерживаемых настроек. Если наушники позволяют прочитать изменённое значение, приложение делает это после записи для проверки.
+
+Идентификаторы команд, форматы кадров, содержимое пакетов и особенности отдельных моделей описаны в [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+
+## Разрешения
+
+Приложение запрашивает разрешение, когда вы впервые используете соответствующую функцию.
+
+| Разрешение | Для чего нужно |
 |---|---|
-| Nearby devices (`BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`) | Connect to the headset and find it. Scanning is declared `neverForLocation`. On Android 11 and older the legacy `BLUETOOTH`/`BLUETOOTH_ADMIN` are used instead. |
-| Location (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`) | Bluetooth scanning on Android 11 and older; Wi-Fi network names and map areas in scenarios. Android hides Wi-Fi names without it. |
-| Background location (`ACCESS_BACKGROUND_LOCATION`) | Only for Wi-Fi and area scenarios while the app is closed (Android 10+). Android requires choosing "Allow all the time" in system settings. These scenarios also need system location turned on. |
-| Notifications (`POST_NOTIFICATIONS`) | The battery notification and scenario notifications on Android 13+. |
-| Microphone (`RECORD_AUDIO`) | Only the microphone meter and latency test in audio diagnostics. Nothing is recorded or saved. |
-| Do Not Disturb access (`ACCESS_NOTIFICATION_POLICY`) | Only for the scenario action that turns the phone's Do Not Disturb on or off. Granted in system settings. |
-| Internet (`INTERNET`) | Headset artwork from Realme CDN (only if you allow it) and OpenStreetMap map tiles. Bluetooth control never needs it. |
-| Foreground service, companion device, boot (`FOREGROUND_SERVICE*`, `REQUEST_COMPANION_*`, `RECEIVE_BOOT_COMPLETED`) | Keep the headset connection and scenarios running in the background and restore them after a reboot, if enabled. |
-| Audio and network state (`MODIFY_AUDIO_SETTINGS`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`) | Route test sounds to the Bluetooth output, change media volume in scenarios, read the current Wi-Fi. Granted automatically. |
+| Устройства поблизости (`BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`) | Поиск и подключение наушников. Для сканирования указан флаг `neverForLocation`. На Android 11 и более ранних версиях используются `BLUETOOTH` и `BLUETOOTH_ADMIN`. |
+| Местоположение (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`) | Поиск Bluetooth-устройств на Android 11 и более ранних версиях, определение названий сетей Wi-Fi и зон на карте в сценариях. Без этого разрешения Android скрывает названия сетей. |
+| Доступ к местоположению в фоне (`ACCESS_BACKGROUND_LOCATION`) | Нужен только для сценариев по Wi-Fi и местоположению при закрытом приложении на Android 10 и новее. В системных настройках выберите «Разрешить в любом режиме» и включите определение местоположения. |
+| Уведомления (`POST_NOTIFICATIONS`) | Уведомления о заряде и работе сценариев на Android 13 и новее. |
+| Микрофон (`RECORD_AUDIO`) | Измерение уровня сигнала микрофона и задержки звука при диагностике. Приложение не сохраняет аудиозаписи. |
+| Доступ к режиму «Не беспокоить» (`ACCESS_NOTIFICATION_POLICY`) | Нужен только сценариям, которые включают или выключают этот режим на телефоне. Доступ предоставляется в системных настройках. |
+| Интернет (`INTERNET`) | Загрузка изображений с серверов realme с вашего согласия и фрагментов карты OpenStreetMap. Управление по Bluetooth работает без интернета. |
+| Фоновая служба, сопряжённое устройство и автозапуск (`FOREGROUND_SERVICE*`, `REQUEST_COMPANION_*`, `RECEIVE_BOOT_COMPLETED`) | Поддержание связи с наушниками и выполнение сценариев в фоне. Если служба включена, после перезагрузки её работа возобновляется. |
+| Настройки звука и состояние сети (`MODIFY_AUDIO_SETTINGS`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`) | Вывод тестовых сигналов по Bluetooth, изменение громкости мультимедиа в сценариях и определение текущей сети Wi-Fi. Система предоставляет эти разрешения автоматически. |
 
-## Known limitations
+## Известные ограничения
 
-- Firmware updates (OTA) and firmware commands are not supported and will not be added.
-- The active Bluetooth codec is not shown: Android does not expose it through the public API.
-- The headset cannot report the Spatial Audio mode, so the app shows it only for the current session.
-- The headset's Bluetooth name cannot be changed; the original app's "rename" only renames hearing results.
-- Some controls exist only on some models. Cards for features the headset does not report are hidden, and the stock sound profiles are specific to Realme Buds Air 5 Pro.
-- An unknown headset gets no commands until it identifies itself or the user confirms a read-only probe.
-- Personal Hearing is a sound-profile tool, not a medical hearing test. The latency measurement is approximate and includes Bluetooth and microphone delay.
-- Wi-Fi and area scenarios depend on Android location access and may react with a delay when the phone is idle.
-- On Xiaomi/MIUI devices instrumented tests need a workaround (see [Build](#build)).
+- Обновление прошивки по воздуху (OTA) и команды для работы с прошивкой не поддерживаются. Добавлять их не планируется.
+- Android не раскрывает активный Bluetooth-кодек через публичный API, поэтому EarPilot его не показывает.
+- Наушники не могут сообщить текущий режим пространственного звука. Приложение показывает выбор только в рамках текущего сеанса.
+- Изменить Bluetooth-имя наушников нельзя. В оригинальном приложении переименовать можно только результаты проверки слуха.
+- Набор настроек зависит от модели. Если наушники не сообщают о поддержке функции, её карточка скрыта. Встроенные профили звука рассчитаны на realme Buds Air 5 Pro.
+- Неизвестное устройство не получает команд, пока оно само не сообщит протокол или вы не разрешите пробный запрос на чтение.
+- «Персональный слух» помогает настроить звук и не заменяет медицинскую проверку слуха. Измерение задержки приблизительное и учитывает задержки Bluetooth и микрофона.
+- Для сценариев по сети Wi-Fi и местоположению нужен доступ к геоданным Android. В режиме ожидания такие сценарии могут срабатывать с задержкой.
+- На устройствах Xiaomi с MIUI может потребоваться дополнительная настройка для запуска инструментальных тестов. См. раздел [«Сборка»](#сборка).
 
-## Safety boundary
+## Безопасность
 
-- There is no raw packet sender in the UI.
-- No arbitrary data is sent automatically after connecting.
-- Settings change only through an explicit user action (app, widget or Quick Settings tile) or a scenario the user created and enabled. Both use the same fixed typed payloads.
-- ANC, the Both-earbuds hardware search, EQ, touch-control, personalization and feature-switch changes made in the app use fixed typed payloads; feature switches need a confirmation dialog and are read back after every write.
-- Every Find-earbuds action needs a loudness warning confirmation; local per-side search and the hardware Both search stop after 30 seconds.
-- Personal Hearing calibration is a confirmation-gated twelve-step wizard that can be cancelled at any point; a profile is saved only after the headset accepts the final filter/apply sequence.
-- Audio channel, microphone and latency diagnostics use Android audio APIs and do not send headset settings.
-- Dynamic Bass writes keep the headset-reported range/type and need an exact read-back.
-- Spatial Audio writes are typed and confirmation-gated; the UI does not claim persistent read-back.
-- BLE CCCD writes happen only after an explicit notification action.
-- Firmware commands and OTA are not implemented.
+- В интерфейсе нет инструмента для отправки произвольных пакетов. После подключения приложение не отправляет произвольные данные автоматически.
+- Настройки меняются только по вашему действию в приложении, виджете или плитке быстрых настроек либо по созданному и включённому вами сценарию. Во всех случаях используются одни и те же команды с заранее заданной структурой данных.
+- Для управления ANC, встроенным поиском обоих наушников, эквалайзером, сенсорами, персонализацией и переключателями функций предусмотрены команды с фиксированными типами данных. Изменение состояния переключателя в приложении нужно подтвердить. После каждой записи EarPilot считывает состояние для проверки.
+- Перед каждым запуском поиска нужно подтвердить предупреждение о громкости. Сигнал для одного наушника останавливается через 30 секунд. При поиске обоих наушников приложение отправляет команду остановки через 50 секунд.
+- Калибровка «Персонального слуха» начинается после подтверждения и состоит из 12 шагов. Её можно отменить в любой момент. Профиль сохраняется только после того, как наушники примут заключительные команды записи и применения фильтра.
+- Проверки аудиоканалов, микрофона и задержки используют звуковые API Android и не меняют настройки наушников.
+- При изменении динамического баса приложение соблюдает диапазон и тип данных, которые сообщили наушники, а затем проверяет точное совпадение значений.
+- Для настройки пространственного звука используются типизированные команды с подтверждением. Интерфейс не показывает режим как сохранённый, поскольку повторно прочитать его нельзя.
+- Запись в дескриптор BLE CCCD выполняется только по явной команде пользователя для управления уведомлениями BLE.
+- Команды для работы с прошивкой и обновления OTA не реализованы.
 
-## Code structure
+## Структура кода
 
-All Android code is in `app/src/main/java/com/n4r/earpilot/`. Data flows from the transport up to the UI:
+Основной код Android находится в `app/src/main/java/com/n4r/earpilot/`. Данные проходят от транспортного уровня до интерфейса по следующей схеме.
 
 ```text
 transport  →  protocol  →  repository  →  viewmodel  →  ui
-(sockets)     (codecs)     (session,      (UI state,     (Compose
-                            commands)      actions)       screens)
+(сокеты)      (кодеки)     (сеанс,        (состояние    (экраны
+                            команды)       и действия)    Compose)
                                ↑
-                 companion, scenario (background service, automations)
+                 companion, scenario (фоновая служба и сценарии)
 ```
 
-| Package | Contents |
+| Пакет | Назначение |
 |---|---|
-| `transport` | `HeadsetTransport` and its implementations: Standard SPP, Airoha SPP, BLE explorer; Fast Pair scanning. |
-| `protocol` | Pure codecs and models: OPPOv1 framing, TL packets and state, WM/SimpleSpp, Airoha RACE, EQ, touch controls, hearing calibration. No Android dependencies, covered by JVM tests. |
-| `repository` | `DiagnosticRepository` owns the single headset session: connect and reconnect (`ReconnectPolicy`), command dispatch, TL queries and writes with read-back, hearing calibration, preferences. |
-| `viewmodel` | `MainViewModel`: turns repository state into UI state and user actions into commands. |
-| `ui` | Jetpack Compose screens and components; `RlmeApp.kt` holds navigation. |
-| `companion` | Foreground service, notification, widget, Quick Settings tiles, boot receiver; runs scenario actions. |
-| `scenario` | Scenario models and evaluation, storage, phone and Bluetooth sensors, Wi-Fi lists, run log. |
-| `diagnostics` | Local Android audio: test tones, microphone meter, hearing audition player, phone finder alarm. |
-| `artwork` | Realme RUS client, artwork cache and download preferences. |
-| `backup` | Settings backup export and import. |
-| `util` | Shared helpers: typed failures (`AppFailure`), abortable calls, logging. |
+| `transport` | Интерфейс `HeadsetTransport` и его реализации для Standard SPP, Airoha SPP и обозревателя BLE. Поиск устройств Fast Pair. |
+| `protocol` | Кодеки и модели для кадров OPPOv1, пакетов и состояния TL, WM/SimpleSpp, Airoha RACE, эквалайзера, сенсорного управления и калибровки слуха. Пакет не зависит от Android и покрыт тестами JVM. |
+| `repository` | `DiagnosticRepository` управляет единым сеансом связи с наушниками. Отвечает за подключение и восстановление связи (`ReconnectPolicy`), отправку команд, запросы и запись TL с проверкой, калибровку слуха и настройки. |
+| `viewmodel` | `MainViewModel` преобразует состояние репозитория в состояние интерфейса, а действия пользователя — в команды. |
+| `ui` | Экраны и компоненты Jetpack Compose. Навигация описана в `RlmeApp.kt`. |
+| `companion` | Фоновая служба, уведомление, виджет, плитки быстрых настроек, обработчик загрузки системы и выполнение действий сценариев. |
+| `scenario` | Модели сценариев, проверка условий, хранение данных, показания датчиков телефона и Bluetooth, списки сетей Wi-Fi и журнал запусков. |
+| `diagnostics` | Тестовые сигналы Android, индикатор уровня микрофона, проигрыватель для сравнения профилей слуха и сигнал поиска телефона. |
+| `artwork` | Клиент realme RUS, кеш изображений и настройки загрузки. |
+| `backup` | Экспорт и импорт резервных копий настроек. |
+| `util` | Общие вспомогательные функции для обработки ошибок по типам (`AppFailure`), прерывания вызовов и ведения журнала. |
 
-Unit tests are in `app/src/test`, Compose instrumented tests in `app/src/androidTest`.
+Модульные тесты находятся в `app/src/test`, инструментальные тесты Compose — в `app/src/androidTest`.
 
-## Build
+## Сборка
 
-Open with Android Studio using JDK 21 and Android SDK 36, or run:
+Для сборки нужны JDK 21 и Android SDK 36. Откройте проект в Android Studio или выполните в PowerShell следующую команду.
 
 ```powershell
 .\gradlew.bat jacocoDebugUnitTestReport lintDebug assembleDebug bundleRelease
 ```
 
-The coverage task runs the debug JVM tests and writes XML plus a browsable HTML report to `app/build/reports/jacoco/jacocoDebugUnitTestReport/`. Generated Android, Hilt and Compose classes are excluded.
+Задача JaCoCo запускает тесты JVM для варианта `debug`. Отчёты в форматах XML и HTML сохраняются в `app/build/reports/jacoco/jacocoDebugUnitTestReport/`. Сгенерированные классы Android, Hilt и Compose исключены из расчёта покрытия.
 
-If the checkout path contains Cyrillic characters, the helper creates a temporary drive mapping and removes it after the build:
+Если путь к проекту содержит кириллицу, используйте вспомогательный скрипт. Он временно назначит каталогу букву диска и удалит это сопоставление после сборки.
 
 ```powershell
 .\tools\build.ps1
 ```
 
-For the locally update-compatible, non-debuggable daily-use build:
+Чтобы собрать версию для повседневного использования с отключённой отладкой и возможностью обновления поверх предыдущей локальной установки, выполните следующую команду.
 
 ```powershell
 .\gradlew.bat testDebugUnitTest lintDebug assembleDaily
 ```
 
-`daily` is the locally installable, non-minified build. It uses the Android debug signing identity so it can update previous local installations; it is not a separate app feature or update channel. `release` is minified with R8 and is never signed with that key. A signed distribution build requires all four protected environment variables: `RLME_KEYSTORE_PATH`, `RLME_KEYSTORE_PASSWORD`, `RLME_KEY_ALIAS`, and `RLME_KEY_PASSWORD`.
+Вариант `daily` собирается без минификации и подписывается отладочным ключом Android, что позволяет обновлять предыдущие локальные установки. Отдельного канала обновлений или дополнительных функций у него нет. Вариант `release` проходит минификацию с помощью R8 и никогда не подписывается отладочным ключом. Для подписи распространяемой сборки задайте четыре защищённые переменные окружения — `RLME_KEYSTORE_PATH`, `RLME_KEYSTORE_PASSWORD`, `RLME_KEY_ALIAS` и `RLME_KEY_PASSWORD`.
 
-Pull requests and pushes run unit tests with an uploaded JaCoCo coverage report, zero-issue lint, debug/release assembly, AAB creation and Compose tests on an API 35 emulator in GitHub Actions. A manual signed-bundle workflow expects the keystore as the `RLME_KEYSTORE_BASE64` secret plus the three password/alias secrets and publishes the resulting AAB as a short-lived workflow artifact. Instrumented Compose tests cover onboarding, explicit permission actions and support screens; locally they can be run with `.\gradlew.bat connectedDebugAndroidTest`.
+При отправке изменений и создании запросов на слияние GitHub Actions запускает модульные тесты, загружает отчёт о покрытии JaCoCo и проверяет код с помощью Android Lint. Проверка должна завершиться без замечаний. Также собираются варианты `debug` и `release`, создаётся пакет AAB и запускаются тесты Compose на эмуляторе с API 35.
 
-Xiaomi/MIUI devices may block the Compose test host activity even though the instrumentation runner starts correctly. See [`docs/ADB_DEVICE_TESTING.md`](docs/ADB_DEVICE_TESTING.md) for the verified temporary AppOps workaround, developer-options checks and mandatory cleanup.
+Для ручной сборки подписанного AAB в GitHub Actions нужны хранилище ключей в секрете `RLME_KEYSTORE_BASE64` и ещё три секрета для паролей и псевдонима ключа. Готовый AAB сохраняется на ограниченное время как артефакт сборки. Инструментальные тесты Compose проверяют первоначальную настройку, действия при запросе разрешений и экраны поддержки. Для локального запуска выполните `.\gradlew.bat connectedDebugAndroidTest`.
 
-The project has `minSdk 26`, `targetSdk 36`, Jetpack Compose Material 3, Hilt, Coroutines/Flow, osmdroid and Timber.
+На устройствах Xiaomi с MIUI система может заблокировать запуск тестовой Activity для Compose, даже если средство запуска тестов работает. В [`docs/ADB_DEVICE_TESTING.md`](docs/ADB_DEVICE_TESTING.md) описано, как проверить параметры разработчика, временно изменить настройки AppOps и обязательно вернуть их в исходное состояние после теста.
 
-## License
+В проекте используются `minSdk 26`, `targetSdk 36`, Jetpack Compose Material 3, Hilt, Coroutines/Flow, osmdroid и Timber.
+
+## Лицензия
 
 Copyright (C) 2026 N4R
 
-EarPilot is free software, released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). You may use, study, modify and redistribute it, provided that derived works are distributed under the same license with their source code.
+EarPilot — свободное программное обеспечение под лицензией [GNU General Public License версии 3.0](LICENSE) (GPL-3.0-only). Приложение можно использовать, изучать, изменять и распространять. При распространении производных работ нужно предоставить их исходный код на условиях той же лицензии.
 
-The libraries it builds on (AndroidX and Jetpack Compose, Material 3, Dagger Hilt, kotlinx.coroutines, Timber, osmdroid) are licensed under Apache License 2.0, which is compatible with GPL-3.0. The full list is available in the app under Settings > About > Open source licenses. Map tiles from OpenStreetMap are (c) OpenStreetMap contributors and available under the ODbL.
+Библиотеки AndroidX и Jetpack Compose, Material 3, Dagger Hilt, kotlinx.coroutines, Timber и osmdroid распространяются под лицензией Apache License 2.0, совместимой с GPL-3.0. Полный список можно найти в приложении в разделе «Настройки» → «О приложении» → «Лицензии с открытым исходным кодом». Данные карты © участники OpenStreetMap, лицензия ODbL.
 
-EarPilot is not affiliated with Realme. Realme and OPPO names and logos belong to their owners.
+EarPilot не связан с realme. Названия и логотипы realme и OPPO принадлежат их владельцам.
