@@ -185,7 +185,7 @@ class MainViewModel @Inject constructor(
         commands.setFeatureSwitch(feature, enabled)
     fun setTouchFunction(assignment: TouchAssignment, function: TouchFunction) =
         commands.setTouchFunction(assignment, function)
-    fun setDynamicBassLevel(value: Int) = commands.setDynamicBassLevel(value)
+    fun setDynamicBassLevel(value: Int, type: Int? = null) = commands.setDynamicBassLevel(value, type)
     fun setSpatialAudioMode(mode: SpatialAudioMode) = commands.setSpatialAudioMode(mode)
     fun setMultiConnect(device: MultiConnectDevice, action: MultiConnectAction) =
         commands.setMultiConnect(device, action)

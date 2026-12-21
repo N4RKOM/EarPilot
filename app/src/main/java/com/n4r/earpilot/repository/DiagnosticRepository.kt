@@ -601,8 +601,8 @@ class DiagnosticRepository @Inject constructor(
         diagnosticPreferences.saveSeparateFindWearRestorePending(false)
     }
 
-    suspend fun setTlDynamicBassLevel(value: Int): Result<Unit> =
-        tlMutations.setDynamicBassLevel(value)
+    suspend fun setTlDynamicBassLevel(value: Int, type: Int? = null): Result<Unit> =
+        tlMutations.setDynamicBassLevel(value, type)
 
     suspend fun setTlMultiConnect(
         device: MultiConnectDevice,

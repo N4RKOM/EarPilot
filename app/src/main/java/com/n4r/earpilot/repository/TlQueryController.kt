@@ -43,8 +43,30 @@ internal class TlQueryController(
     suspend fun requestCapabilities(): Result<Unit> =
         commands.tl(TL_GET_CAPABILITIES, byteArrayOf()).map { Unit }
 
-    suspend fun requestDynamicBass(): Result<Unit> =
-        commands.tl(TL_GET_DYNAMIC_BASS, byteArrayOf()).map { Unit }
+    /**
+     * Multi-band headsets (Buds Air 8 Pro) answer only 0x012C and ignore 0x0124; older ones do
+     * the opposite. The command that worked is remembered so the other is not retried each time.
+     */
+    suspend fun requestDynamicBass(): Result<Unit> {
+        val order = if (dynamicBassSingleBand) {
+            listOf(TL_GET_DYNAMIC_BASS, TL_GET_MULTI_DYNAMIC_BASS)
+        } else {
+            listOf(TL_GET_MULTI_DYNAMIC_BASS, TL_GET_DYNAMIC_BASS)
+        }
+        var failure: Result<Unit>? = null
+        for (command in order) {
+            val result = commands.tl(command, byteArrayOf()).map { Unit }
+            if (result.isSuccess) {
+                dynamicBassSingleBand = command == TL_GET_DYNAMIC_BASS
+                return result
+            }
+            failure = result
+        }
+        return failure ?: Result.success(Unit)
+    }
+
+    @Volatile
+    private var dynamicBassSingleBand = false
 
     suspend fun requestMultiConnect(): Result<Unit> =
         commands.tl(TL_GET_MULTI_CONNECT, byteArrayOf()).map { Unit }
@@ -229,6 +251,7 @@ internal class TlQueryController(
         const val TL_GET_FEATURE_SWITCHES = 0x010D
         const val TL_GET_EQ_PRESET = 0x010F
         const val TL_GET_DYNAMIC_BASS = 0x0124
+        const val TL_GET_MULTI_DYNAMIC_BASS = 0x012C
         const val TL_GET_MULTI_CONNECT = 0x0112
         const val TL_GET_PERSONALIZED_NOISE_EXIST = 0x011A
         const val TL_GET_CUSTOM_EQ = 0x0122

@@ -38,10 +38,13 @@ internal class TlMutationController(
         }
     }
 
-    suspend fun setDynamicBassLevel(value: Int): Result<Unit> = runSuspendCatching {
-        val current = currentState().dynamicBass
-            ?: fail(FailureKind.REFRESH_REQUIRED, "Перед изменением прочитайте уровень динамического баса")
-        check(currentState().featureSwitches[FeatureSwitch.DYNAMIC_BASS.id] == true) {
+    /** [type] selects the band on multi-band headsets; null addresses the single band. */
+    suspend fun setDynamicBassLevel(value: Int, type: Int? = null): Result<Unit> = runSuspendCatching {
+        val state = currentState()
+        val current = (
+            if (type == null) state.dynamicBass else state.dynamicBassBands.firstOrNull { it.type == type }
+            ) ?: fail(FailureKind.REFRESH_REQUIRED, "Перед изменением прочитайте уровень динамического баса")
+        check(state.featureSwitches[FeatureSwitch.DYNAMIC_BASS.id] == true) {
             "Перед изменением уровня включите динамический бас"
         }
         check(value in current.minValue..current.maxValue) {
@@ -55,7 +58,12 @@ internal class TlMutationController(
         }.toByteArray()
         sendTlCommand(TL_SET_DYNAMIC_BASS, payload).getOrThrow()
         queries.requestDynamicBass().getOrThrow()
-        check(currentState().dynamicBass?.currentValue == value) {
+        val confirmed = if (type == null) {
+            currentState().dynamicBass?.currentValue
+        } else {
+            currentState().dynamicBassBands.firstOrNull { it.type == type }?.currentValue
+        }
+        check(confirmed == value) {
             "Наушники подтвердили динамический бас, но не сообщили уровень $value"
         }
     }

@@ -37,6 +37,7 @@ import com.n4r.earpilot.companion.forDevice
 import com.n4r.earpilot.protocol.AncMode
 import com.n4r.earpilot.protocol.AncStrength
 import com.n4r.earpilot.protocol.FeatureSwitch
+import com.n4r.earpilot.protocol.DynamicBassState
 import com.n4r.earpilot.protocol.TlHeadsetState
 import com.n4r.earpilot.protocol.PersonalizedNoiseAction
 import com.n4r.earpilot.protocol.WmNoiseMode
@@ -78,7 +79,7 @@ private fun DynamicBassRows(
     busy: Boolean,
     loading: Boolean,
     onToggle: (Boolean) -> Unit,
-    onSetLevel: (Int) -> Unit,
+    onSetLevel: (Int, Int?) -> Unit,
 ) {
     val bass = state.dynamicBass
     val haptics = LocalHapticFeedback.current
@@ -113,6 +114,15 @@ private fun DynamicBassRows(
                 if (bass == null) {
                     // Not read yet (or the read failed): the top bar refresh retries.
                     if (loading) LoadingRow()
+                } else if (state.dynamicBassBands.size > 1) {
+                    state.dynamicBassBands.forEachIndexed { index, band ->
+                        DynamicBassBandSlider(
+                            band = band,
+                            index = index + 1,
+                            busy = busy,
+                            onSetLevel = { level -> onSetLevel(level, band.type) },
+                        )
+                    }
                 } else {
                     Slider(
                         value = draftLevel,
@@ -122,7 +132,7 @@ private fun DynamicBassRows(
                             }
                             draftLevel = newValue
                         },
-                        onValueChangeFinished = { onSetLevel(draftLevel.roundToInt()) },
+                        onValueChangeFinished = { onSetLevel(draftLevel.roundToInt(), null) },
                         valueRange = bass.minValue.toFloat()..bass.maxValue.toFloat(),
                         steps = (bass.maxValue - bass.minValue - 1).coerceAtLeast(0),
                         enabled = !busy && bass.maxValue > bass.minValue,
@@ -142,6 +152,50 @@ private fun DynamicBassRows(
                     }
                 }
         }
+    }
+}
+
+private fun dynamicBassBandLabel(type: Int?): Int? = when (type) {
+    1 -> R.string.dynamic_bass_band_low
+    2 -> R.string.dynamic_bass_band_mid
+    3 -> R.string.dynamic_bass_band_high
+    else -> null
+}
+
+@Composable
+private fun DynamicBassBandSlider(
+    band: DynamicBassState,
+    index: Int,
+    busy: Boolean,
+    onSetLevel: (Int) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    var draft by remember(band.currentValue) { mutableFloatStateOf(band.currentValue.toFloat()) }
+    val title = dynamicBassBandLabel(band.type)?.let { stringResource(it) }
+        ?: stringResource(R.string.dynamic_bass_band_n, index)
+    Column {
+        Row(Modifier.fillMaxWidth()) {
+            Text(title, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.weight(1f))
+            Text(
+                stringResource(R.string.dynamic_bass_level, draft.roundToInt()),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Slider(
+            value = draft,
+            onValueChange = { newValue ->
+                if (newValue.roundToInt() != draft.roundToInt()) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                }
+                draft = newValue
+            },
+            onValueChangeFinished = { onSetLevel(draft.roundToInt()) },
+            valueRange = band.minValue.toFloat()..band.maxValue.toFloat(),
+            steps = (band.maxValue - band.minValue - 1).coerceAtLeast(0),
+            enabled = !busy && band.maxValue > band.minValue,
+        )
     }
 }
 
@@ -966,7 +1020,7 @@ private fun SoundSettingsCard(
                 onToggle = { enabled ->
                     dialogs.pendingSoundFeatureChange = FeatureSwitch.DYNAMIC_BASS to enabled
                 },
-                onSetLevel = vm::setDynamicBassLevel,
+                onSetLevel = { level, type -> vm.setDynamicBassLevel(level, type) },
             )
         }
     }

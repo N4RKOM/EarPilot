@@ -655,6 +655,10 @@
     <string name="protocol_confirm_wm_text">Приложение выполнит штатную WM-аутентификацию RMV с HMAC-SHA256 и прочитает настройки. Выбирайте этот вариант только для WM-устройства.</string>
     <string name="dynamic_bass_low">Низкий</string>
     <string name="dynamic_bass_high">Высокий</string>
+    <string name="dynamic_bass_band_low">Низкие частоты</string>
+    <string name="dynamic_bass_band_mid">Средние частоты</string>
+    <string name="dynamic_bass_band_high">Высокие частоты</string>
+    <string name="dynamic_bass_band_n">Полоса %1$d</string>
     <string name="wm_authenticated">HMAC и CRC16 подтверждены</string>
     <string name="wm_auth_waiting">Ожидание авторизации</string>
     <string name="overview_game_mode_description">Снижает задержку звука</string>

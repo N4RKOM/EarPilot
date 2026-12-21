@@ -106,6 +106,28 @@ class TlProtocolTest {
     }
 
     @Test
+    fun reducerDecodesMultiBandDynamicBass() {
+        val reducer = TlStateReducer()
+        val state = reducer.reduce(
+            TlHeadsetState(),
+            TlPacket(0x812C, 22, hex("00 03 FB 05 01 01 FB 05 00 02 FB 05 FE 03")),
+        )
+
+        assertEquals(3, state.dynamicBassBands.size)
+        assertEquals(listOf(1, 2, 3), state.dynamicBassBands.map { it.type })
+        assertEquals(listOf(1, 0, -2), state.dynamicBassBands.map { it.currentValue })
+        assertEquals(state.dynamicBassBands.first(), state.dynamicBass)
+    }
+
+    @Test
+    fun truncatedMultiBandDynamicBassIsIgnored() {
+        val reducer = TlStateReducer()
+        val state = reducer.reduce(TlHeadsetState(), TlPacket(0x812C, 23, hex("00 03 FB 05 01 01")))
+
+        assertTrue(state.dynamicBassBands.isEmpty())
+    }
+
+    @Test
     fun reducerDecodesDynamicBassAndExtendedCapabilities() {
         val reducer = TlStateReducer()
         val capabilityPayload = ByteArray(7)

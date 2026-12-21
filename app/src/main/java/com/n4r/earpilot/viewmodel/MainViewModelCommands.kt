@@ -172,9 +172,9 @@ internal class MainViewModelCommands(
             repository.setTlTouchFunction(assignment, function)
         }
 
-    fun setDynamicBassLevel(value: Int) =
+    fun setDynamicBassLevel(value: Int, type: Int? = null) =
         runTypedCommand(R.string.message_dynamic_bass_level_updated) {
-            repository.setTlDynamicBassLevel(value)
+            repository.setTlDynamicBassLevel(value, type)
         }
 
     fun setSpatialAudioMode(mode: SpatialAudioMode) =

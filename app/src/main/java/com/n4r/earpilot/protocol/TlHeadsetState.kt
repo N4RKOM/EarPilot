@@ -264,6 +264,8 @@ data class TlHeadsetState(
     val touchAssignments: List<TouchAssignment> = emptyList(),
     val featureSwitches: Map<Int, Boolean> = emptyMap(),
     val dynamicBass: DynamicBassState? = null,
+    /** Multi-band Dynamic Bass (e.g. low/mid/high on Buds Air 8 Pro), ordered by band type. */
+    val dynamicBassBands: List<DynamicBassState> = emptyList(),
     /** Write-only protocol setting: this is only the mode acknowledged in this app session. */
     val acknowledgedSpatialAudioMode: SpatialAudioMode? = null,
     val multiConnectDevices: List<MultiConnectDevice> = emptyList(),
@@ -308,6 +310,7 @@ class TlStateReducer {
         EQ_RESPONSE_COMMAND to ::reduceEqResponse,
         TOUCH_RESPONSE_COMMAND to ::reduceTouchAssignments,
         DYNAMIC_BASS_RESPONSE_COMMAND to ::reduceDynamicBass,
+        MULTI_DYNAMIC_BASS_RESPONSE_COMMAND to ::reduceMultiDynamicBass,
         MULTI_CONNECT_RESPONSE_COMMAND to ::reduceMultiConnect,
         CUSTOM_EQ_RESPONSE_COMMAND to ::reduceCustomEqualizers,
         PERSONALIZED_NOISE_EXIST_RESPONSE_COMMAND to ::reducePersonalizedNoiseExist,
@@ -429,7 +432,29 @@ class TlStateReducer {
             currentValue = payload[3].toInt(),
             type = payload.getOrNull(4)?.toInt(),
         )
-        return if (bass.valid) current.copy(dynamicBass = bass) else current
+        return if (bass.valid) {
+            current.copy(dynamicBass = bass, dynamicBassBands = emptyList())
+        } else {
+            current
+        }
+    }
+
+    /** Payload: status, count, then `count` records of min, max, current, type (signed bytes). */
+    private fun reduceMultiDynamicBass(current: TlHeadsetState, payload: ByteArray): TlHeadsetState {
+        if (payload.size < 2 || payload[0].u8() != 0) return current
+        val count = payload[1].u8()
+        if (count <= 0 || payload.size < 2 + count * DYNAMIC_BASS_RECORD_SIZE) return current
+        val bands = (0 until count).map { index ->
+            val offset = 2 + index * DYNAMIC_BASS_RECORD_SIZE
+            DynamicBassState(
+                minValue = payload[offset].toInt(),
+                maxValue = payload[offset + 1].toInt(),
+                currentValue = payload[offset + 2].toInt(),
+                type = payload[offset + 3].toInt(),
+            )
+        }
+        if (bands.any { !it.valid }) return current
+        return current.copy(dynamicBass = bands.first(), dynamicBassBands = bands)
     }
 
     private fun reduceMultiConnect(current: TlHeadsetState, payload: ByteArray): TlHeadsetState {
@@ -559,6 +584,8 @@ class TlStateReducer {
         const val EQ_RESPONSE_COMMAND = 0x810F
         const val TOUCH_RESPONSE_COMMAND = 0x8108
         const val DYNAMIC_BASS_RESPONSE_COMMAND = 0x8124
+        const val MULTI_DYNAMIC_BASS_RESPONSE_COMMAND = 0x812C
+        private const val DYNAMIC_BASS_RECORD_SIZE = 4
         const val MULTI_CONNECT_RESPONSE_COMMAND = 0x8112
         const val PERSONALIZED_NOISE_EXIST_RESPONSE_COMMAND = 0x811A
         const val CUSTOM_EQ_RESPONSE_COMMAND = 0x8122

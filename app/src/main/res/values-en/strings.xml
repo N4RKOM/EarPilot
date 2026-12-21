@@ -655,6 +655,10 @@
     <string name="protocol_confirm_wm_text">The app will perform the standard WM RMV authentication with HMAC-SHA256 and read settings. Select this only for a WM device.</string>
     <string name="dynamic_bass_low">Low</string>
     <string name="dynamic_bass_high">High</string>
+    <string name="dynamic_bass_band_low">Low frequencies</string>
+    <string name="dynamic_bass_band_mid">Mid frequencies</string>
+    <string name="dynamic_bass_band_high">High frequencies</string>
+    <string name="dynamic_bass_band_n">Band %1$d</string>
     <string name="wm_authenticated">HMAC and CRC16 confirmed</string>
     <string name="wm_auth_waiting">Waiting for authentication</string>
     <string name="overview_game_mode_description">Reduces audio latency</string>
