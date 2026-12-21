@@ -281,7 +281,11 @@ class HeadsetCompanionService : Service() {
                 ancCycle = protocol.ancCycle ?: cached.ancCycle,
                 leftPlacement = protocol.leftPlacement.takeIf { connection is TransportState.Ready },
                 rightPlacement = protocol.rightPlacement.takeIf { connection is TransportState.Ready },
-                caseLidClosed = protocol.caseLidClosed.takeIf { connection is TransportState.Ready },
+                caseLidClosed = if (connection is TransportState.Ready) {
+                    protocol.caseLidClosed
+                } else {
+                    protocol.caseLidClosedWhenDisconnected
+                },
             )
         }
         serviceScope.launch {

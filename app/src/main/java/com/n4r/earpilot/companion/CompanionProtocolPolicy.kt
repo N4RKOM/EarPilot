@@ -20,6 +20,7 @@ internal data class CompanionProtocolSnapshot(
     val leftPlacement: EarbudPlacement? = null,
     val rightPlacement: EarbudPlacement? = null,
     val caseLidClosed: Boolean? = null,
+    val caseLidClosedWhenDisconnected: Boolean? = null,
 )
 
 internal fun companionProtocolSnapshot(
@@ -52,6 +53,7 @@ internal fun companionProtocolSnapshot(
         leftPlacement = tl.leftWear?.placement,
         rightPlacement = tl.rightWear?.placement,
         caseLidClosed = tl.caseCoverClosed,
+        caseLidClosedWhenDisconnected = tl.caseLidClosedWhenDisconnected,
     )
 }
 

@@ -293,6 +293,13 @@ data class TlHeadsetState(
     val eqPreset: EqPreset? get() = EqPreset.fromRaw(eqPresetRawValue)
 
     /** Earbud levels with charging inferred from placement, for display. */
+    /**
+     * The case drops the link as soon as its lid closes, so "closed" is never reported. When the
+     * link is gone and both earbuds were last seen in the case, the lid is assumed closed.
+     */
+    val caseLidClosedWhenDisconnected: Boolean?
+        get() = true.takeIf { leftWear?.inBox == true && rightWear?.inBox == true }
+
     val leftBatteryShown: BatteryState? get() = leftBattery?.withCaseCharging(leftWear)
     val rightBatteryShown: BatteryState? get() = rightBattery?.withCaseCharging(rightWear)
 }

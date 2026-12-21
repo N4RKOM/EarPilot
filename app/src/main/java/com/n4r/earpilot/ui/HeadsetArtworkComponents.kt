@@ -179,7 +179,7 @@ internal fun HeadsetHeroCard(
     val rightBattery = shown(state.rightBatteryShown ?: lastKnownRight.takeUnless { live })
     val leftStatus = state.leftWear?.placement?.takeIf { live }
     val rightStatus = state.rightWear?.placement?.takeIf { live }
-    val lidClosed = state.caseCoverClosed?.takeIf { live }
+    val lidClosed = if (live) state.caseCoverClosed else state.caseLidClosedWhenDisconnected
     val largeText = LocalDensity.current.fontScale >= 1.2f
     val visibleCaseBattery = shown(displayCaseBattery(state.caseBattery, cachedCaseBattery))
     val leftLabel = stringResource(R.string.battery_left)
