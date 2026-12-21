@@ -1,32 +1,34 @@
-# EarPilot development history
+# История разработки EarPilot
 
-EarPilot began in July 2026 as **RLME Connect**, an Android app for controlling and diagnosing realme earbuds. Development took place in a private repository. The public repository starts with a snapshot of the Android app shortly before the first release.
+[English version](DEVELOPMENT_HISTORY.en.md)
 
-## Timeline
+Разработка EarPilot началась в июле 2026 года. Тогда приложение для настройки и диагностики наушников realme на Android называлось **RLME Connect**. Сначала проект развивался в закрытом репозитории. В первый коммит открытого репозитория вошла версия приложения, подготовленная незадолго до первого релиза.
 
-Dates use Almaty time (UTC+5). The commit IDs through the package rename refer to the private history.
+## Хронология
 
-| Date | Milestone | Record |
+Первые шесть строк таблицы относятся к истории закрытого репозитория.
+
+| Дата | Событие | Коммит или релиз |
 | --- | --- | --- |
-| 15 July 2026 | The earliest preserved commit already contained 70 Kotlin files, including Bluetooth protocol handling, custom EQ and touch controls. | `711e6cdc` |
-| 13 August 2026 | A push that included the July commit triggered the Android checks workflow. | `0b4e1ae4` |
-| 6 September 2026 | The app gained more hearing and audio diagnostics. | `bc10e836` |
-| 18 October 2026 | Updates addressed Bluetooth timeouts, reconnection, backups and battery estimates. | `8041dcf8` |
-| 7 December 2026 | RLME Connect became EarPilot. Scenarios added automatic changes to earbud settings. | `f5f29083`, `060a1cec` |
-| 20 December 2026 | The Android package changed from `dev.rlme.connect` to `com.n4r.earpilot`. | `b7816cf8` |
-| 20 December 2026 | The Android app was published as open source, followed by the first release. | [Initial commit](https://github.com/N4RKOM/EarPilot/commit/b4b16c988c04eafe4c121fee9b0223db99b98b61) · [EarPilot 1.0.0](https://github.com/N4RKOM/EarPilot/releases/tag/v1.0.0) |
+| 15 июля 2026 года | Первый сохранившийся коммит уже содержал 70 файлов Kotlin. В них были реализованы работа с протоколами Bluetooth, пользовательский эквалайзер и сенсорное управление. | `711e6cdc` |
+| 13 августа 2026 года | После отправки изменений, включавших июльский коммит, GitHub Actions запустил проверку Android-приложения. | `0b4e1ae4` |
+| 6 сентября 2026 года | Расширились возможности проверки слуха и диагностики звука. | `bc10e836` |
+| 18 октября 2026 года | Обновили обработку тайм-аутов Bluetooth, восстановление соединения, резервное копирование и оценку заряда. | `8041dcf8` |
+| 7 декабря 2026 года | RLME Connect получил название EarPilot. Появились сценарии для автоматического изменения настроек наушников. | `f5f29083`, `060a1cec` |
+| 20 декабря 2026 года | Имя пакета Android изменилось с `dev.rlme.connect` на `com.n4r.earpilot`. | `b7816cf8` |
+| 20 декабря 2026 года | Исходный код Android-приложения стал общедоступным. Вслед за этим вышла первая публичная версия. | [Первый коммит](https://github.com/N4RKOM/EarPilot/commit/b4b16c988c04eafe4c121fee9b0223db99b98b61) · [EarPilot 1.0.0](https://github.com/N4RKOM/EarPilot/releases/tag/v1.0.0) |
 
-## What the dates establish
+## Что подтверждают даты
 
-The first private commit, `711e6cdc1a593704fe7f01132c03eedcae67fde4`, records 15 July 2026 as both its author and committer date. Git lets authors set these dates, so this is the project's earliest recorded development date.
+В первом коммите закрытого репозитория (`711e6cdc1a593704fe7f01132c03eedcae67fde4`) дата создания изменений и дата их фиксации совпадают — 15 июля 2026 года. Это самая ранняя дата в сохранившейся истории разработки. В Git обе даты можно задать вручную.
 
-GitHub recorded the **Android checks** workflow run `31734912033` on 13 August 2026 at 19:15:20 UTC. The push that triggered it pointed to `0b4e1ae4fb74f7d98cfefc573c99058831d8a968`, whose direct parent is the July commit. The checks failed, but the run records that GitHub had received the earlier code by 13 August. Access to the private repository is required to inspect the run and its commit history.
+13 августа 2026 года GitHub зарегистрировал запуск проверки **Android checks** под номером `31734912033`. Проверка началась после отправки коммита `0b4e1ae4fb74f7d98cfefc573c99058831d8a968`, непосредственным предшественником которого был июльский коммит. Проверка завершилась с ошибкой, но запись о запуске подтверждает, что к 13 августа GitHub уже получил более ранний код. Для просмотра этой записи и истории коммитов нужен доступ к закрытому репозиторию.
 
-## What you can verify publicly
+## Что можно проверить по открытым данным
 
-The [original public README](https://github.com/N4RKOM/EarPilot/blob/b4b16c988c04eafe4c121fee9b0223db99b98b61/README.md#L5) documents the former name, the package change and how to migrate settings from RLME Connect.
+В [первой публичной версии README](https://github.com/N4RKOM/EarPilot/blob/b4b16c988c04eafe4c121fee9b0223db99b98b61/README.md#L5) указаны прежнее название приложения и оба имени пакета. Там же описано, как перенести настройки из RLME Connect.
 
-The final private snapshot (`e1834d1371e8aae5e297c8594d5ec472dc652b1e`) and the first public commit have the same Git tree ID for `app/`. All 368 files in that directory match. To check the public snapshot, run these commands from a clone of EarPilot that includes its full history.
+У последней закрытой версии (`e1834d1371e8aae5e297c8594d5ec472dc652b1e`) и первого публичного коммита совпадает хеш дерева Git для каталога `app/`. Все 368 файлов в этом каталоге идентичны. Чтобы проверить данные первого публичного коммита, выполните следующие команды в локальной копии репозитория EarPilot с полной историей.
 
 ```sh
 first=b4b16c988c04eafe4c121fee9b0223db99b98b61
@@ -34,9 +36,9 @@ git rev-parse "$first:app"
 git ls-tree -r "$first" app | wc -l
 ```
 
-The expected tree ID is `6baf1c8ae14f4ff163c0a00fb08f381476d8c478` and the file count is `368`.
+Ожидаемый хеш дерева — `6baf1c8ae14f4ff163c0a00fb08f381476d8c478`, количество файлов — `368`.
 
-Three protocol files also match their July versions after restoring the original package name. Run this in the same shell to reproduce their Git blob IDs from the public source.
+Если в трёх файлах протокола восстановить исходное имя пакета, их содержимое совпадёт с июльскими версиями. Чтобы получить хеши этих файлов по открытому коду, выполните следующие команды в том же сеансе терминала.
 
 ```sh
 dir=app/src/main/java/com/n4r/earpilot/protocol
@@ -48,10 +50,10 @@ for file in CustomEqCodec.kt TlPacket.kt TouchControl.kt; do
 done
 ```
 
-| File | Git blob ID recorded in the July snapshot |
+| Файл | Хеш объекта Git (blob) в июльской версии |
 | --- | --- |
 | `CustomEqCodec.kt` | `b9e1125420167f5c75fb4acfaf40821ce1a3e994` |
 | `TlPacket.kt` | `bd94d66b091bb9d2ad8ad49e7bd67a49239d5a04` |
 | `TouchControl.kt` | `7c9395898c85961def931d536b2bfa9abfdfc6d4` |
 
-These checks let anyone compare public code with the identifiers recorded here. They cannot independently establish when the private files were written.
+Эти команды позволяют сверить открытый код с приведёнными здесь хешами. Сами по себе они не подтверждают, когда были написаны файлы в закрытом репозитории.
