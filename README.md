@@ -1,6 +1,6 @@
 # EarPilot
 
-Android diagnostic and control application for reverse-engineered Realme headset transports.
+Android diagnostic and control application for reverse-engineered Realme headset transports. Development began in July 2026.
 
 EarPilot is not affiliated with Realme. The headset protocols were reverse-engineered from the original application.
 
