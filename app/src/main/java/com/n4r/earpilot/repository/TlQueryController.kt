@@ -7,6 +7,7 @@ import com.n4r.earpilot.protocol.TlPacket
 import com.n4r.earpilot.transport.ProtocolFamily
 import com.n4r.earpilot.util.FailureKind
 import com.n4r.earpilot.util.ensure
+import com.n4r.earpilot.util.fail
 import com.n4r.earpilot.util.runSuspendCatching
 import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.Deferred
@@ -43,30 +44,19 @@ internal class TlQueryController(
     suspend fun requestCapabilities(): Result<Unit> =
         commands.tl(TL_GET_CAPABILITIES, byteArrayOf()).map { Unit }
 
-    /**
-     * Multi-band headsets (Buds Air 8 Pro) answer only 0x012C and ignore 0x0124; older ones do
-     * the opposite. The command that worked is remembered so the other is not retried each time.
-     */
-    suspend fun requestDynamicBass(): Result<Unit> {
-        val order = if (dynamicBassSingleBand) {
-            listOf(TL_GET_DYNAMIC_BASS, TL_GET_MULTI_DYNAMIC_BASS)
-        } else {
-            listOf(TL_GET_MULTI_DYNAMIC_BASS, TL_GET_DYNAMIC_BASS)
+    // Switch 0x1D only controls on/off. Select one read from this headset's bitmap,
+    // preferring the complete set of bands when both commands are advertised.
+    suspend fun requestDynamicBass(): Result<Unit> = runSuspendCatching {
+        val capabilities = currentState().capabilities
+            ?: fail(FailureKind.REFRESH_REQUIRED, "Сначала прочитайте карту возможностей наушников")
+        val command = when {
+            capabilities.multiBandDynamicBass -> TL_GET_MULTI_DYNAMIC_BASS
+            capabilities.dynamicBassLevel -> TL_GET_DYNAMIC_BASS
+            else -> fail(FailureKind.UNSUPPORTED, "Чтение уровня динамического баса не поддерживается")
         }
-        var failure: Result<Unit>? = null
-        for (command in order) {
-            val result = commands.tl(command, byteArrayOf()).map { Unit }
-            if (result.isSuccess) {
-                dynamicBassSingleBand = command == TL_GET_DYNAMIC_BASS
-                return result
-            }
-            failure = result
-        }
-        return failure ?: Result.success(Unit)
+        commands.tl(command, byteArrayOf()).getOrThrow()
+        Unit
     }
-
-    @Volatile
-    private var dynamicBassSingleBand = false
 
     suspend fun requestMultiConnect(): Result<Unit> =
         commands.tl(TL_GET_MULTI_CONNECT, byteArrayOf()).map { Unit }
@@ -179,10 +169,7 @@ internal class TlQueryController(
         if (currentState().featureSwitches[FeatureSwitch.DUAL_CONNECTION.id] == true) {
             attempt("dual connection devices") { requestMultiConnect() }
         }
-        if (
-            capabilities.dynamicBassLevel ||
-            currentState().featureSwitches.containsKey(FeatureSwitch.DYNAMIC_BASS.id)
-        ) {
+        if (capabilities.supportsDynamicBassRead) {
             attempt("dynamic bass") { requestDynamicBass() }
         }
         if (capabilities.customEqualizer) {

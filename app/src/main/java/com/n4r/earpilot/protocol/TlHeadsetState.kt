@@ -189,6 +189,8 @@ data class TlCapabilities(val enabledBits: Set<Int>) {
     val wearStatus: Boolean get() = BIT_WEAR_STATUS in enabledBits
     val featureSwitches: Boolean get() = BIT_FEATURE_SWITCHES in enabledBits
     val dynamicBassLevel: Boolean get() = BIT_DYNAMIC_BASS_LEVEL in enabledBits
+    val multiBandDynamicBass: Boolean get() = BIT_MULTI_BAND_DYNAMIC_BASS in enabledBits
+    val supportsDynamicBassRead: Boolean get() = dynamicBassLevel || multiBandDynamicBass
     val spatialAudioModes: Boolean get() = BIT_SPATIAL_AUDIO_MODES in enabledBits
     val findEarbuds: Boolean get() = BIT_FIND_EARBUDS in enabledBits
     val earFitTest: Boolean get() = BIT_EAR_FIT_TEST in enabledBits
@@ -208,6 +210,7 @@ data class TlCapabilities(val enabledBits: Set<Int>) {
         const val BIT_WEAR_STATUS = 4
         const val BIT_FEATURE_SWITCHES = 7
         const val BIT_DYNAMIC_BASS_LEVEL = 38
+        const val BIT_MULTI_BAND_DYNAMIC_BASS = 54
         const val BIT_SPATIAL_AUDIO_MODES = 43
         const val BIT_FIND_EARBUDS = 5
         const val BIT_EAR_FIT_TEST = 9

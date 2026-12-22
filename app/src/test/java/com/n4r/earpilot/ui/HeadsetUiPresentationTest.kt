@@ -119,6 +119,13 @@ class HeadsetUiPresentationTest {
     }
 
     @Test
+    fun `multi-band capability exposes dynamic bass before switch data arrives`() {
+        val state = TlHeadsetState(protocolDetected = true, capabilities = TlCapabilities(setOf(54)))
+
+        assertTrue(headsetOverviewPresentation(true, ProtocolFamily.TL_OPPO_V1, state).showDynamicBass)
+    }
+
+    @Test
     fun `overview falls back to observed values when capabilities are incomplete`() {
         val presentation = headsetOverviewPresentation(
             ready = true,

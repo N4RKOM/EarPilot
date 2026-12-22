@@ -1,17 +1,73 @@
 package com.n4r.earpilot.repository
 
 import java.util.concurrent.TimeoutException
+import com.n4r.earpilot.protocol.FeatureSwitch
 import com.n4r.earpilot.protocol.HardwareDiagnosticResult
 import com.n4r.earpilot.protocol.TlCapabilities
 import com.n4r.earpilot.protocol.TlHeadsetState
 import com.n4r.earpilot.protocol.TlPacket
+import com.n4r.earpilot.protocol.TlStateReducer
 import com.n4r.earpilot.transport.ProtocolFamily
+import com.n4r.earpilot.util.FailureKind
+import com.n4r.earpilot.util.failureKind
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TlQueryControllerTest {
+    @Test
+    fun bassReadUsesCurrentHeadsetBitmapOnEveryRequest() = runBlocking {
+        val fixture = Fixture()
+        val reducer = TlStateReducer()
+        // 0x8100 payload starts with status. Bit 6 in bitmap bytes 4 and 6 is bit 38 and 54.
+        for ((single, multi) in listOf(0x40 to 0, 0 to 0x40, 0x40 to 0x40, 0x40 to 0)) {
+            val payload = byteArrayOf(0, 0, 0, 0, 0, single.toByte(), 0, multi.toByte())
+            fixture.state = reducer.reduce(TlHeadsetState(), TlPacket(0x8100, 1, payload))
+            assertTrue(fixture.controller.requestDynamicBass().isSuccess)
+        }
+
+        assertEquals(listOf(0x0124, 0x012C, 0x012C, 0x0124), fixture.commands.map { it.command })
+        assertTrue(fixture.commands.all { it.payload.isEmpty() })
+    }
+
+    @Test
+    fun bassReadDoesNotProbeAnotherCommandOnTimeout() = runBlocking {
+        val fixture = Fixture()
+        fixture.onCommand = { Result.failure(TimeoutException("no reply")) }
+        for (bit in listOf(38, 54)) {
+            fixture.state = TlHeadsetState(capabilities = TlCapabilities(setOf(bit)))
+            val result = fixture.controller.requestDynamicBass()
+            assertTrue(result.exceptionOrNull() is TimeoutException)
+        }
+        assertEquals(listOf(0x0124, 0x012C), fixture.commands.map { it.command })
+    }
+
+    @Test
+    fun bassSwitchAloneNeverTriggersALevelRead() = runBlocking {
+        val fixture = Fixture()
+        fixture.state = TlHeadsetState(
+            featureSwitches = mapOf(FeatureSwitch.DYNAMIC_BASS.id to true),
+            colorId = 3,
+        )
+        val unknown = fixture.controller.requestDynamicBass()
+        assertEquals(FailureKind.REFRESH_REQUIRED, unknown.exceptionOrNull()?.failureKind())
+
+        fixture.state = fixture.state.copy(capabilities = TlCapabilities(emptySet()))
+        val unsupported = fixture.controller.requestDynamicBass()
+        assertEquals(FailureKind.UNSUPPORTED, unsupported.exceptionOrNull()?.failureKind())
+        assertTrue(fixture.controller.requestAll(refreshCapabilities = false).isSuccess)
+        assertTrue(fixture.commands.isEmpty())
+    }
+
+    @Test
+    fun fullSyncReadsMultiBandBassWithoutASwitchEntry() = runBlocking {
+        val fixture = Fixture()
+        fixture.state = TlHeadsetState(capabilities = TlCapabilities(setOf(54)), colorId = 3)
+        assertTrue(fixture.controller.requestAll(refreshCapabilities = false).isSuccess)
+        assertEquals(listOf(0x012C), fixture.commands.map { it.command })
+    }
+
     @Test
     fun noiseControlReadSendsCurrentAndCycleQueries() = runBlocking {
         val fixture = Fixture()

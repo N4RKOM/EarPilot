@@ -667,7 +667,7 @@ internal fun headsetOverviewPresentation(
             listOf(state.leftBattery, state.rightBattery, state.caseBattery).any { it != null },
         showAncCycle = state.capabilities?.noiseControl == true || state.ancCycleRawValue != null,
         showEqualizer = state.capabilities?.equalizer == true || state.eqPresetRawValue != null,
-        showDynamicBass = state.capabilities?.dynamicBassLevel == true ||
+        showDynamicBass = state.capabilities?.supportsDynamicBassRead == true ||
             state.featureSwitches.containsKey(FeatureSwitch.DYNAMIC_BASS.id),
         showSpatialAudio = state.capabilities?.spatialAudioModes == true ||
             state.featureSwitches.containsKey(FeatureSwitch.SPATIAL_AUDIO.id),
@@ -1015,7 +1015,9 @@ private fun SoundSettingsCard(
                 loading = rememberPageLoad(
                     vm,
                     PageData.DYNAMIC_BASS,
-                    state.featureSwitches[FeatureSwitch.DYNAMIC_BASS.id] == true && state.dynamicBass == null,
+                    state.capabilities?.supportsDynamicBassRead == true &&
+                        state.featureSwitches[FeatureSwitch.DYNAMIC_BASS.id] == true &&
+                        state.dynamicBass == null,
                 ),
                 onToggle = { enabled ->
                     dialogs.pendingSoundFeatureChange = FeatureSwitch.DYNAMIC_BASS to enabled

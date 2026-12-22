@@ -51,8 +51,14 @@ Unsolicited packets carry left/right/case battery and charging state, in-ear/in-
 | `0x010C` | Noise-control status and touch-and-hold gesture cycle |
 | `0x010D` | Feature switches, with the original app's exact 16-ID list |
 | `0x010F` | Current stock EQ (sync packet `0x0504`) |
+| `0x0124` | Single-band Dynamic Bass level (bit 38, reply `0x8124`) |
 | `0x0128` | Left/right/case use time (read-only) |
+| `0x012C` | Multi-band Dynamic Bass levels (bit 54, reply `0x812C`) |
 | — | Full dual-connection device list |
+
+Dynamic Bass uses the current headset’s capability bitmap. Bit 54 takes precedence over bit 38.
+With neither bit set, the app skips level queries even if the on/off switch (`0x1D`) is present.
+A failed read does not trigger a second command.
 
 ### Writes
 
