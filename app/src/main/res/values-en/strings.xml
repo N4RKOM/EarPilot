@@ -159,7 +159,7 @@
     <string name="onboarding_headset_style_rings">Rings</string>
     <string name="onboarding_headset_style_card">Card</string>
     <string name="settings_artwork_downloads">Download headset artwork</string>
-    <string name="settings_artwork_downloads_detail">Sends the model name to a realme server in China to download images. MAC addresses and diagnostic data are not sent</string>
+    <string name="settings_artwork_downloads_detail">Sends the model name to a realme server in China to download images. MAC addresses and diagnostic data are not sent.\nrealme owns all rights to the downloaded images of the earbuds and charging case.</string>
     <string name="settings_advanced">Advanced mode</string>
     <string name="settings_advanced_detail">Shows diagnostic transports, BLE Explorer, and the raw log</string>
     <string name="settings_backup_export">Export settings</string>

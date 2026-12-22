@@ -163,6 +163,8 @@ The app remembers the headset, raw-log visibility and the auto-reconnect prefere
 
 ## Device artwork
 
+realme owns all rights to the downloaded images of the earbuds and charging case.
+
 Downloading artwork is off until you choose it: first-run setup goes welcome, Bluetooth access, choosing your headset, then a *Headset images* screen (**Download images** or **Not now**) that shows the download progress and then the earbuds with their case, and finally the last settings. The same switch lives in Settings. Only the model name is sent to a Realme server. Artwork comes from the same read-only Realme configuration the original Chinese application uses ([details](docs/PROTOCOL.md#device-artwork-rus)). The app accepts images only from Realme HTTPS CDN hosts and caches the left, right, case and complete-device images for seven days. Downloads are size- and dimension-limited, the cache is capped at 24 MB, and a failed server never blocks Bluetooth control. No manufacturer images are bundled with the app: with downloads turned off, or before the first download, generic icons are shown.
 
 ## Protocol reference

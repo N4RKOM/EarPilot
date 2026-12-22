@@ -159,7 +159,7 @@
     <string name="onboarding_headset_style_rings">Кольца</string>
     <string name="onboarding_headset_style_card">Карточка</string>
     <string name="settings_artwork_downloads">Загружать изображения наушников</string>
-    <string name="settings_artwork_downloads_detail">Передаёт название модели серверу realme в Китае, чтобы загрузить изображения. MAC-адрес и диагностические данные не отправляются</string>
+    <string name="settings_artwork_downloads_detail">Передаёт название модели серверу realme в Китае, чтобы загрузить изображения. MAC-адрес и диагностические данные не отправляются.\nВсе права на загружаемые изображения наушников и кейса принадлежат realme.</string>
     <string name="settings_advanced">Расширенный режим</string>
     <string name="settings_advanced_detail">Показывает диагностические транспорты, BLE Explorer и сырой журнал</string>
     <string name="settings_backup_export">Экспорт настроек</string>
