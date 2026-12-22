@@ -1,4 +1,4 @@
-name: Signed Android bundle
+name: Signed Android APK and bundle
 
 on:
   workflow_dispatch:
@@ -28,16 +28,41 @@ jobs:
         env:
           RLME_KEYSTORE_BASE64: ${{ secrets.RLME_KEYSTORE_BASE64 }}
         run: |
+          umask 077
           test -n "$RLME_KEYSTORE_BASE64"
           printf '%s' "$RLME_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/rlme-production.jks"
 
-      - name: Build signed app bundle
+      - name: Build signed APK and app bundle
         env:
           RLME_KEYSTORE_PATH: ${{ runner.temp }}/rlme-production.jks
           RLME_KEYSTORE_PASSWORD: ${{ secrets.RLME_KEYSTORE_PASSWORD }}
           RLME_KEY_ALIAS: ${{ secrets.RLME_KEY_ALIAS }}
           RLME_KEY_PASSWORD: ${{ secrets.RLME_KEY_PASSWORD }}
-        run: ./gradlew bundleRelease --console=plain
+        run: ./gradlew assembleRelease bundleRelease --console=plain
+
+      - name: Remove production keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/rlme-production.jks"
+
+      - name: Verify APK signature and generate checksum
+        working-directory: app/build/outputs/apk/release
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          apk=$(jq -er '.elements[0].outputFile' output-metadata.json)
+          version=$(jq -er '.elements[0].versionName' output-metadata.json)
+          "$tools" verify --print-certs "$apk"
+          cp "$apk" "EarPilot-$version.apk"
+          sha256sum "EarPilot-$version.apk" > "EarPilot-$version.apk.sha256"
+
+      - name: Upload signed APK and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: earpilot-signed-apk
+          path: |
+            app/build/outputs/apk/release/EarPilot-*.apk
+            app/build/outputs/apk/release/EarPilot-*.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload signed bundle
         uses: actions/upload-artifact@v4
